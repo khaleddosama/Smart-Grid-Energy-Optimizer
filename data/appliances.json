@@ -1,0 +1,100 @@
+{
+  "washing_machine": {
+    "name": "Washing Machine",
+    "power_kw": 0.2896316666666667,
+    "duration": 1,
+    "earliest_start": 7,
+    "latest_end": 22,
+    "interruptible": false,
+    "power_profile": [
+      0.2896316666666667
+    ],
+    "profile_basis": "estimated daily event from measured candidate",
+    "power_kw_basis": "maximum hourly average, not rated power",
+    "energy_kwh": 0.2896316666666667,
+    "source": {
+      "channel": "Appliance5",
+      "start_utc": "2015-04-15T13:22:59+00:00",
+      "end_utc": "2015-04-15T13:55:21+00:00",
+      "observed_minutes": 32.36666666666667,
+      "energy_kwh": 0.2896316666666667,
+      "observed_peak_kw": 2.504,
+      "screen_status": "uncertain",
+      "quality_flags": "issues_flagged",
+      "issues_fraction": 0.0066941297631307,
+      "completeness_verified": false
+    },
+    "assumptions": "One event per day; source programme completeness is unverified. Partial last hour is padded with zero power. Operating window is a simulation assumption."
+  },
+  "dishwasher": {
+    "name": "Dishwasher",
+    "power_kw": 0.9049255555555555,
+    "duration": 1,
+    "earliest_start": 8,
+    "latest_end": 24,
+    "interruptible": false,
+    "power_profile": [
+      0.9049255555555555
+    ],
+    "profile_basis": "estimated daily event from measured candidate",
+    "power_kw_basis": "maximum hourly average, not rated power",
+    "energy_kwh": 0.9049255555555555,
+    "source": {
+      "channel": "Appliance6",
+      "start_utc": "2014-12-25T16:08:41+00:00",
+      "end_utc": "2014-12-25T16:43:49+00:00",
+      "observed_minutes": 35.13333333333333,
+      "energy_kwh": 0.9049255555555555,
+      "observed_peak_kw": 2.204,
+      "screen_status": "reliable",
+      "quality_flags": "",
+      "issues_fraction": 0.0,
+      "completeness_verified": false
+    },
+    "assumptions": "One event per day; source programme completeness is unverified. Partial last hour is padded with zero power. Operating window is a simulation assumption."
+  },
+  "tumble_dryer": {
+    "name": "Tumble Dryer",
+    "power_kw": 0.12408333333333334,
+    "duration": 1,
+    "earliest_start": 9,
+    "latest_end": 22,
+    "interruptible": false,
+    "power_profile": [
+      0.12408333333333334
+    ],
+    "profile_basis": "estimated daily event from measured candidate",
+    "power_kw_basis": "maximum hourly average, not rated power",
+    "energy_kwh": 0.12408333333333334,
+    "source": {
+      "channel": "Appliance4",
+      "start_utc": "2014-09-18T06:41:34+00:00",
+      "end_utc": "2014-09-18T06:49:05+00:00",
+      "observed_minutes": 7.516666666666667,
+      "energy_kwh": 0.12408333333333334,
+      "observed_peak_kw": 1.399,
+      "screen_status": "reliable",
+      "quality_flags": "",
+      "issues_fraction": 0.0,
+      "completeness_verified": false
+    },
+    "assumptions": "One event per day; source programme completeness is unverified. Partial last hour is padded with zero power. Operating window is a simulation assumption."
+  },
+  "ev_charger": {
+    "name": "EV Charger",
+    "power_kw": 3.6,
+    "duration": 4,
+    "earliest_start": 18,
+    "latest_end": 8,
+    "interruptible": true,
+    "power_profile": [
+      3.6,
+      3.6,
+      3.6,
+      3.6
+    ],
+    "energy_kwh": 14.4,
+    "profile_basis": "assumed wall-side charging demand",
+    "assumptions": "3.6 kW for four one-hour slots; 14.4 kWh at the wall per day. No battery capacity, SOC, or efficiency is modelled. Available 18:00-08:00 in a repeating day; ordered slot-list gene permits interruptions. No REFIT EV measurement is claimed."
+  }
+}
