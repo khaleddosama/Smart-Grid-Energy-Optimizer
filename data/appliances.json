@@ -96,5 +96,14 @@
     "energy_kwh": 14.4,
     "profile_basis": "assumed wall-side charging demand",
     "assumptions": "3.6 kW for four one-hour slots; 14.4 kWh at the wall per day. No battery capacity, SOC, or efficiency is modelled. Available 18:00-08:00 in a repeating day; ordered slot-list gene permits interruptions. No REFIT EV measurement is claimed."
+  },
+  "water_heater": {
+    "name": "Electric Water Heater",
+    "power_kw": 1.5,
+    "duration": 2,
+    "earliest_start": 7,
+    "latest_end": 23,
+    "interruptible": false,
+    "power_profile": [1.5, 1.5]
   }
 }

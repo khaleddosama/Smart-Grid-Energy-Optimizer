@@ -2,6 +2,7 @@
 import random
 import math
 
+from collections.abc import Mapping
 from numbers import Integral, Real
 
 from core.fitness import calculate_fitness
@@ -19,6 +20,7 @@ def create_gene(appliance, horizon_slots=24, rng=None):
 
     # Calculate the available operating window.
     window_length = (end - start) % horizon_slots or horizon_slots
+    full_day = window_length == horizon_slots
 
     if duration > window_length:
         raise ValueError(
@@ -31,6 +33,10 @@ def create_gene(appliance, horizon_slots=24, rng=None):
         selected_phases = sorted(
             rng.sample(available_phases, duration)
         )
+        if full_day and len(selected_phases) > 1:
+            # Rotate without changing the cyclic order of execution.
+            first = rng.randrange(len(selected_phases))
+            selected_phases = selected_phases[first:] + selected_phases[:first]
 
         return [
             (start + phase) % horizon_slots
@@ -38,7 +44,8 @@ def create_gene(appliance, horizon_slots=24, rng=None):
         ]
 
     # Generate consecutive time slots for non-interruptible appliances.
-    possible_starts = list(range(window_length - duration + 1))
+    start_count = window_length if full_day else window_length - duration + 1
+    possible_starts = list(range(start_count))
     selected_start = rng.choice(possible_starts)
 
     return [
@@ -215,6 +222,19 @@ def validate_parameters(
             raise ValueError(f"{name} must be a finite number between 0 and 1.")
 
 
+def _validate_hourly_config(config):
+    if not isinstance(config, Mapping):
+        return
+
+    for name, required in (("slot_duration_hours", 1.0),
+                           ("planning_horizon_hours", 24.0)):
+        if name in config:
+            value = config[name]
+            if (isinstance(value, bool) or not isinstance(value, Real)
+                    or value != required):
+                raise ValueError(f"{name} must be {required} for 24 hourly slots.")
+
+
 # Run the complete Genetic Algorithm.
 def run_genetic_algorithm(
     appliances,
@@ -255,6 +275,7 @@ def run_genetic_algorithm(
         raise ValueError(
             "Prices, solar, and base load must have the same length."
         )
+    _validate_hourly_config(config)
 
     # Step 1: Create the initial population.
     population = initialize_population(

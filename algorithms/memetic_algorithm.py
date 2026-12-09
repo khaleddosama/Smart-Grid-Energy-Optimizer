@@ -6,6 +6,7 @@ from time import perf_counter
 from numbers import Integral, Real
 
 from algorithms.genetic_algorithm import (
+    _validate_hourly_config,
     initialize_population,
     selection,
     crossover,
@@ -47,6 +48,7 @@ def _create_neighbor(schedule, appliances, rng):
 
     current_slots = list(neighbor.get(appliance_id, []))
     allowed_slots = _get_allowed_slots(appliance)
+    full_day = len(allowed_slots) == HORIZON_SLOTS
 
     if not current_slots or not allowed_slots:
         return None
@@ -57,11 +59,11 @@ def _create_neighbor(schedule, appliances, rng):
     }
 
     try:
-        positions = sorted(
-            slot_positions[slot] for slot in current_slots
-        )
+        positions = [slot_positions[slot] for slot in current_slots]
     except KeyError:
         return None
+    if not full_day:
+        positions.sort()
 
     direction = rng.choice([-1, 1])
     duration = appliance["duration"]
@@ -70,7 +72,9 @@ def _create_neighbor(schedule, appliances, rng):
         selected_index = rng.randrange(len(positions))
         new_position = positions[selected_index] + direction
 
-        if not 0 <= new_position < len(allowed_slots):
+        if full_day:
+            new_position %= HORIZON_SLOTS
+        elif not 0 <= new_position < len(allowed_slots):
             return None
 
         new_positions = positions.copy()
@@ -79,14 +83,19 @@ def _create_neighbor(schedule, appliances, rng):
         if len(set(new_positions)) != len(new_positions):
             return None
 
-        new_positions.sort()
+        if not full_day:
+            new_positions.sort()
 
     else:
         new_positions = [
             position + direction for position in positions
         ]
 
-        if any(
+        if full_day:
+            new_positions = [
+                position % HORIZON_SLOTS for position in new_positions
+            ]
+        elif any(
             position < 0 or position >= len(allowed_slots)
             for position in new_positions
         ):
@@ -95,9 +104,10 @@ def _create_neighbor(schedule, appliances, rng):
         if len(new_positions) != duration:
             return None
 
-        if new_positions != list(
-            range(new_positions[0], new_positions[0] + duration)
-        ):
+        consecutive = list(range(new_positions[0], new_positions[0] + duration))
+        if full_day:
+            consecutive = [position % HORIZON_SLOTS for position in consecutive]
+        if new_positions != consecutive:
             return None
 
     neighbor[appliance_id] = [
@@ -231,6 +241,7 @@ def run_memetic_algorithm(
         raise ValueError(
             "Prices, solar, and base load must have the same length."
         )
+    _validate_hourly_config(config)
 
     rng = random.Random(random_seed)
 
