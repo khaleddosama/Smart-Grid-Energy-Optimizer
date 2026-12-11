@@ -96,10 +96,11 @@ def run_and_verify(runner, data, settings):
     if not isclose(result["best_fitness"], metrics["fitness"], rel_tol=1e-9, abs_tol=1e-9):
         raise ValueError("The optimizer's best fitness does not match Core Fitness.")
 
-    history = result["fitness_history"]
-    if (len(history) != settings["generations"] or not history
+    history = result.get("fitness_history")
+    if (not history or len(history) != settings["generations"]
             or not all(isfinite(value) for value in history)
             or any(a < b for a, b in zip(history, history[1:]))
+            or history[-1] != result["best_fitness"]
             or not isclose(history[-1], metrics["fitness"], rel_tol=1e-9, abs_tol=1e-9)):
         raise ValueError("The optimizer returned an inconsistent fitness history.")
     grid = metrics["grid_import_kw"]
@@ -117,6 +118,12 @@ def show_result(name, appliances, result, columns):
     for offset in range(0, len(METRICS), columns):
         for column, (label, key, digits) in zip(st.columns(columns), METRICS[offset:]):
             column.metric(label, f"{result[key]:.{digits}f}", border=True)
+
+    history = result.get("history")
+    reached_at = (
+        f"Generation {history.index(history[-1]) + 1}" if history else "Unavailable"
+    )
+    st.caption(f"Best Fitness Reached At: {reached_at}")
 
     schedule = result["schedule"]
     st.markdown("**Optimized appliance schedule**")
