@@ -21,6 +21,7 @@ htmlcov/
 
 .streamlit/secrets.toml
 
+/experiments/results/
 
 .DS_Store
 Thumbs.db
